@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matching Type Game</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f6f8;
+        text-align: center;
+        padding: 15px;
+        margin: 0;
+    }
+
+    h2 {
+        margin-bottom: 5px;
+    }
+
+    .status {
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        font-size: 18px;
+        margin: 15px 0;
+        flex-wrap: wrap;
+    }
+
+    .container {
+        display: flex;
+        gap: 20px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .column {
+        width: 100%;
+        max-width: 420px;
+    }
+
+    .item {
+        background: #ffffff;
+        border: 2px solid #ccc;
+        padding: 12px;
+        margin: 8px 0;
+        border-radius: 8px;
+        cursor: pointer;
+        text-align: left;
+        font-size: 15px;
+    }
+
+    .item.selected {
+        background-color: #dbeafe;
+        border-color: #2563eb;
+    }
+
+    .item.matched {
+        background-color: #dcfce7;
+        border-color: #16a34a;
+        cursor: default;
+    }
+
+    @media (max-width: 600px) {
+        .item {
+            font-size: 14px;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<h2>Matching Type Game</h2>
+<p>Match each term with its correct definition.</p>
+
+<div class="status">
+    <div>⏱️ Time Left: <span id="time">120</span>s</div>
+    <div>⭐ Score: <span id="score">0</span></div>
+</div>
+
+<div class="container">
+    <!-- Column A -->
+    <div class="column" id="terms">
+        <h3>Column A – Terms</h3>
+        <div class="item" data-match="F">Motivation</div>
+        <div class="item" data-match="D">Academic Performance</div>
+        <div class="item" data-match="I">Respect</div>
+        <div class="item" data-match="C">Anxiety</div>
+        <div class="item" data-match="J">Reading Comprehension</div>
+        <div class="item" data-match="G">Participation</div>
+        <div class="item" data-match="E">Study Habits</div>
+        <div class="item" data-match="H">Self-Confidence</div>
+        <div class="item" data-match="B">Punctuality</div>
+        <div class="item" data-match="A">Critical Thinking</div>
+    </div>
+
+    <!-- Column B -->
+    <div class="column" id="definitions">
+        <h3>Column B – Definitions</h3>
+        <div class="item" data-match="A">A. The ability to analyze information, evaluate evidence, and form reasoned judgments</div>
+        <div class="item" data-match="B">B. Arriving to class on or before the scheduled time</div>
+        <div class="item" data-match="C">C. The feeling of worry or nervousness that affects behavior and thinking</div>
+        <div class="item" data-match="D">D. The level of a student’s achievement measured by grades or test scores</div>
+        <div class="item" data-match="E">E. Regular review of lessons, completing homework, and preparing for quizzes</div>
+        <div class="item" data-match="F">F. The internal drive that initiates, directs, and sustains goal-oriented behavior</div>
+        <div class="item" data-match="G">G. A student raises their hand, contributes to discussions, and works actively in group tasks</div>
+        <div class="item" data-match="H">H. A positive belief in one’s abilities and self-worth</div>
+        <div class="item" data-match="I">I. Listening attentively when others speak and waiting for one’s turn to talk</div>
+        <div class="item" data-match="J">J. The ability to understand, interpret, and make meaning from written text</div>
+    </div>
+</div>
+
+<script>
+    let selectedTerm = null;
+    let score = 0;
+    let timeLeft = 120; // seconds
+
+    const scoreDisplay = document.getElementById("score");
+    const timeDisplay = document.getElementById("time");
+
+    const terms = document.querySelectorAll("#terms .item");
+    const definitions = document.querySelectorAll("#definitions .item");
+
+    // Timer
+    const timer = setInterval(() => {
+        timeLeft--;
+        timeDisplay.textContent = timeLeft;
+
+        if (timeLeft <= 0) {
+            clearInterval(timer);
+            alert("⏰ Time's up! Your score: " + score);
+            disableGame();
+        }
+    }, 1000);
+
+    function disableGame() {
+        terms.forEach(item => item.style.pointerEvents = "none");
+        definitions.forEach(item => item.style.pointerEvents = "none");
+    }
+
+    terms.forEach(term => {
+        term.addEventListener("click", () => {
+            if (term.classList.contains("matched")) return;
+
+            terms.forEach(t => t.classList.remove("selected"));
+            selectedTerm = term;
+            term.classList.add("selected");
+        });
+    });
+
+    definitions.forEach(def => {
+        def.addEventListener("click", () => {
+            if (!selectedTerm || def.classList.contains("matched")) return;
+
+            if (selectedTerm.dataset.match === def.dataset.match) {
+                selectedTerm.classList.add("matched");
+                def.classList.add("matched");
+                score += 10;
+                scoreDisplay.textContent = score;
+            }
+
+            selectedTerm.classList.remove("selected");
+            selectedTerm = null;
+
+            // Check win
+            if (document.querySelectorAll(".matched").length === terms.length * 2) {
+                clearInterval(timer);
+                alert("🎉 Congratulations! Final Score: " + score);
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
